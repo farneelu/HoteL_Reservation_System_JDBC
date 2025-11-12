@@ -1,0 +1,110 @@
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.Scanner;
+
+import javax.management.RuntimeErrorException;
+
+public class Hotel_Reservation_System {
+	public static void main(String[] args) {
+		try {
+			Class.forName("com.mysql.cj.jdbc.Driver");
+//			System.out.println("Driver loaded");
+		}catch(ClassNotFoundException e) {
+			e.printStackTrace();
+			
+		}
+			
+			try {
+				Connection con =DriverManager.getConnection("jdbc:mysql://localhost:3306/hrs","root","root");
+				while(true) {
+					System.out.println();
+					System.out.println("HOTEL MANAGEMENT SYSTEM");
+					Scanner scan=new Scanner(System.in);
+					System.out.println("1. Reserve a room");
+					System.out.println("2. View Reservation");
+					System.out.println("3. Get Room Number");
+					System.out.println("4. Update Reservation ");
+					System.out.println("5. Delete Reservation");
+					System.out.println("0. EXIT");
+					System.out.println("Choose an option");
+					int choice = scan.nextInt();
+					switch (choice) {
+					case 1:
+						 reserveRoom(con, scan);						 
+						break;
+						
+					case 2:
+						viewReservations(con);
+						break;
+					
+					case 3:
+						getRoomNumber(con,scan);
+						break;
+						
+					case 4:
+						updateReservation(con,scan);
+						break;
+						
+					case 5:
+						deleteReservation(con,scan);
+						break;
+						
+					case 0:
+						exit();
+						scan.close();
+						return;
+						
+				    default:
+						System.out.println("Invalid Choice. Try again");
+					}
+				}				
+				
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}catch(InterruptedException e) {
+				throw new RuntimeException(e);				
+			}
+			
+			private static void reserveRoom(Connection con, Scanner scan) {
+				try {
+					System.out.println("Enter guest name");
+					String guestName=scan.next();
+					scan.nextLine();
+					System.out.println("Enter room number");
+					String contactNumber =scan.next();
+					
+					String sql="INSERT INTO reservations (guest_name , room_number , contact_number)" + 
+					"VALUES ('" +guestName+"', "+roomNumber+" , '" + contactNumber+"')";
+					
+					try(Statement stmt = con.createStatement()){
+						int affectedRows=stmt.executeUpdate(sql);
+						
+						if(affectedRows > 0) {
+							System.out.println("Reservation successful!..");
+						}
+						else {
+							System.out.println("Reservation failed");
+						}
+					}
+				} catch (Exception e) {
+					
+				}
+			}
+
+			
+			
+			
+			
+			
+			
+			
+			
+					
+		
+	}
+	
+	
+
+}

@@ -1,0 +1,140 @@
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.Scanner;
+
+public class Hotel_Reservation_System {
+
+    public static void main(String[] args) {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            System.out.println("Driver loaded successfully!");
+        } catch (ClassNotFoundException e) {
+            e.printStackTrace();
+        }
+
+        try {
+            Connection con = DriverManager.getConnection(
+                    "jdbc:mysql://localhost:3306/hrs",
+                    "root",
+                    "root"
+            );
+            System.out.println("Connection established!");
+
+            Scanner scan = new Scanner(System.in);
+
+            while (true) {
+                System.out.println();
+                System.out.println("HOTEL MANAGEMENT SYSTEM");
+                System.out.println("1. Reserve a room");
+                System.out.println("2. View Reservation");
+                System.out.println("3. Get Room Number");
+                System.out.println("4. Update Reservation");
+                System.out.println("5. Delete Reservation");
+                System.out.println("0. EXIT");
+                System.out.print("Choose an option: ");
+                int choice = scan.nextInt();
+
+                switch (choice) {
+                    case 1:
+                        reserveRoom(con, scan);
+                        break;
+                    case 2:
+                        viewReservations(con);
+                        break;
+                    case 3:
+                        getRoomNumber(con, scan);
+                        break;
+                    case 4:
+                        updateReservation(con, scan);
+                        break;
+                    case 5:
+                        deleteReservation(con, scan);
+                        break;
+                    case 0:
+                        exit();
+                        scan.close();
+                        return;
+                    default:
+                        System.out.println("Invalid choice. Try again.");
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    // ------------------- Helper Methods -------------------
+
+    private static void reserveRoom(Connection con, Scanner scan) {
+        try {
+            System.out.print("Enter guest name: ");
+            String guestName = scan.next();
+            System.out.print("Enter room number: ");
+            int roomNumber = scan.nextInt();
+            System.out.print("Enter contact number: ");
+            String contactNumber = scan.next();
+
+            String sql = "INSERT INTO reservations (guest_name, room_number, contact_number) VALUES ('"
+                    + guestName + "', " + roomNumber + ", '" + contactNumber + "')";
+
+            try (Statement stmt = con.createStatement()) {
+                int affectedRows = stmt.executeUpdate(sql);
+
+                if (affectedRows > 0) {
+                    System.out.println("Reservation successful!");
+                } else {
+                    System.out.println("Reservation failed.");
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void viewReservations(Connection con) throws SQLException {
+    	String sql="SELECT reservation_id, guest_name , room_number, contact_number, reseravtion_date FRom reservations";
+    	try (Statement stmt=con.createStatement();
+    			ResultSet result=stmt.executeQuery(sql)){
+    		
+    		System.out.println("Current Reservation");
+    		System.out.println("+----------------+-----------------+---------------+----------------------+-------------------------+");
+            System.out.println("| Reservation ID | Guest           | Room Number   | Contact Number      | Reservation Date        |");
+            System.out.println("+----------------+-----------------+---------------+----------------------+-------------------------+");
+             
+    		
+			
+		} catch (Exception e) {
+			// TODO: handle exception
+		}
+        System.out.println("View reservations feature coming soon...");
+    }
+
+    private static void getRoomNumber(Connection con, Scanner scan) {
+        System.out.println("Get room number feature coming soon...");
+    }
+
+    private static void updateReservation(Connection con, Scanner scan) {
+        System.out.println("Update reservation feature coming soon...");
+    }
+
+    private static void deleteReservation(Connection con, Scanner scan) {
+        System.out.println("Delete reservation feature coming soon...");
+    }
+
+    private static void exit() throws InterruptedException {
+        System.out.print("Exiting system");
+        int i = 3;
+        while (i != 0) {
+            System.out.print(".");
+            Thread.sleep(1000);
+            i--;
+        }
+        System.out.println("\nThank you for using Hotel Management System!");
+    }
+}
